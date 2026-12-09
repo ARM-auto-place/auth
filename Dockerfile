@@ -21,7 +21,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     mkdir -p /out && \
     CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
     go build -trimpath -buildvcs=false -ldflags="-s -w" \
-    -o /out/auth ./cmd/externalapi
+    -o /out/auth ./cmd/extermalapi
 
 FROM scratch AS runtime
 
