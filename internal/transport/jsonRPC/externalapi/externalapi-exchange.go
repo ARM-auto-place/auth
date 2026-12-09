@@ -3,19 +3,35 @@ package externalapi
 
 import "github.com/google/uuid"
 
-type requestExternalAPIUserRegister struct {
+type requestExternalapiUserRegister struct {
 	Email    string `json:"email,omitempty"`
 	Password string `json:"password,omitempty"`
 }
 
 // Formal exchange type, please do not delete.
-type responseExternalAPIUserRegister struct{}
+type responseExternalapiUserRegister struct{}
 
-type requestExternalAPICheckCode struct {
+type requestExternalapiCheckCode struct {
 	Email string `json:"email,omitempty"`
 	Code  string `json:"code,omitempty"`
 }
 
-type responseExternalAPICheckCode struct {
+type responseExternalapiCheckCode struct {
+	UserID uuid.UUID `json:"userID,omitempty"`
+}
+
+type requestExternalapiRenewVerifyCode struct {
+	Email string `json:"email,omitempty"`
+}
+
+// Formal exchange type, please do not delete.
+type responseExternalapiRenewVerifyCode struct{}
+
+type requestExternalapiLogin struct {
+	Email    string `json:"email,omitempty"`
+	Password string `json:"password,omitempty"`
+}
+
+type responseExternalapiLogin struct {
 	UserID uuid.UUID `json:"userID,omitempty"`
 }

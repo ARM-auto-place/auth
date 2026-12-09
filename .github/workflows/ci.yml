@@ -27,7 +27,17 @@ jobs:
   docker:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: go-ci
+    strategy:
+      matrix:
+        include:
+          - service-name: chat
+            dockerfile: Dockerfile
+
     permissions:
       contents: read
       packages: write
-    uses: ARM-auto-place/arm-auto-place/.github/workflows/docker-build.yml@v1
+    uses: ARM-auto-place/arm-auto-place/.github/workflows/docker-build.yml@v0.0.1
+    with:
+      service-name: ${{ matrix.service-name }}
+      dockerfile: ${{ matrix.dockerfile }}
+    secrets: inherit

@@ -27,7 +27,7 @@ import (
 // @tg 422=github.com/ARM-auto-place/auth/swaggers/externalapi/models:Err422
 // @tg 429=github.com/ARM-auto-place/auth/swaggers/externalapi/models:Err429
 // @tg 500=github.com/ARM-auto-place/auth/swaggers/externalapi/models:Err500
-type ExternalAPI interface {
+type Externalapi interface {
 	// UserRegister ...
 	// @tg http-method=POST
 	// @tg http-path=/v1/register

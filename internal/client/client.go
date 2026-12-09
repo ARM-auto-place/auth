@@ -142,7 +142,8 @@ func (m *SMTPMailer) send(ctx context.Context, to string, message []byte) error 
 	if err != nil {
 		return fmt.Errorf("dial SMTP: %w", err)
 	}
-	defer conn.Close()
+
+	defer func() { _ = conn.Close() }()
 	if err = conn.SetDeadline(deadline); err != nil {
 		return fmt.Errorf("set SMTP deadline: %w", err)
 	}
@@ -151,7 +152,8 @@ func (m *SMTPMailer) send(ctx context.Context, to string, message []byte) error 
 	if err != nil {
 		return fmt.Errorf("create SMTP client: %w", err)
 	}
-	defer client.Close()
+	defer func() { _ = client.Close() }()
+
 	if m.tlsEnabled && m.port != "465" {
 		if ok, _ := client.Extension("STARTTLS"); !ok {
 			return fmt.Errorf("SMTP server does not support STARTTLS")
@@ -202,10 +204,10 @@ func validateHeaders(values ...string) error {
 }
 
 func writeCommonHeaders(w io.Writer, from, to, subject string) {
-	fmt.Fprintf(w, "From: %s\r\n", from)
-	fmt.Fprintf(w, "To: %s\r\n", to)
-	fmt.Fprintf(w, "Subject: %s\r\n", mime.QEncoding.Encode("UTF-8", subject))
-	fmt.Fprint(w, "MIME-Version: 1.0\r\n")
+	_, _ = fmt.Fprintf(w, "From: %s\r\n", from)
+	_, _ = fmt.Fprintf(w, "To: %s\r\n", to)
+	_, _ = fmt.Fprintf(w, "Subject: %s\r\n", mime.QEncoding.Encode("UTF-8", subject))
+	_, _ = fmt.Fprint(w, "MIME-Version: 1.0\r\n")
 }
 
 func buildTextMessage(from string, to string, subject string, body string) []byte {

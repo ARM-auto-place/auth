@@ -11,15 +11,15 @@ import (
 	"github.com/google/uuid"
 )
 
-type metricsExternalAPI struct {
-	next externalapi.ExternalAPI
+type metricsExternalapi struct {
+	next externalapi.Externalapi
 }
 
-func metricsMiddlewareExternalAPI(next externalapi.ExternalAPI) externalapi.ExternalAPI {
-	return &metricsExternalAPI{next: next}
+func metricsMiddlewareExternalapi(next externalapi.Externalapi) externalapi.Externalapi {
+	return &metricsExternalapi{next: next}
 }
 
-func (m metricsExternalAPI) UserRegister(ctx context.Context, email string, password string) (err error) {
+func (m metricsExternalapi) UserRegister(ctx context.Context, email string, password string) (err error) {
 
 	defer func(_begin time.Time) {
 		var (
@@ -34,15 +34,15 @@ func (m metricsExternalAPI) UserRegister(ctx context.Context, email string, pass
 				errCode = ec.Code()
 			}
 		}
-		RequestCount.WithLabelValues("externalAPI", "userRegister", strconv.FormatBool(success), strconv.Itoa(errCode)).Add(1)
-		RequestCountAll.WithLabelValues("externalAPI", "userRegister", strconv.FormatBool(success), strconv.Itoa(errCode)).Add(1)
-		RequestLatency.WithLabelValues("externalAPI", "userRegister", strconv.FormatBool(success), strconv.Itoa(errCode)).Observe(time.Since(_begin).Seconds())
+		RequestCount.WithLabelValues("externalapi", "userRegister", strconv.FormatBool(success), strconv.Itoa(errCode)).Add(1)
+		RequestCountAll.WithLabelValues("externalapi", "userRegister", strconv.FormatBool(success), strconv.Itoa(errCode)).Add(1)
+		RequestLatency.WithLabelValues("externalapi", "userRegister", strconv.FormatBool(success), strconv.Itoa(errCode)).Observe(time.Since(_begin).Seconds())
 	}(time.Now())
 
 	return m.next.UserRegister(ctx, email, password)
 }
 
-func (m metricsExternalAPI) CheckCode(ctx context.Context, email string, code string) (userID uuid.UUID, err error) {
+func (m metricsExternalapi) CheckCode(ctx context.Context, email string, code string) (userID uuid.UUID, err error) {
 
 	defer func(_begin time.Time) {
 		var (
@@ -57,10 +57,56 @@ func (m metricsExternalAPI) CheckCode(ctx context.Context, email string, code st
 				errCode = ec.Code()
 			}
 		}
-		RequestCount.WithLabelValues("externalAPI", "checkCode", strconv.FormatBool(success), strconv.Itoa(errCode)).Add(1)
-		RequestCountAll.WithLabelValues("externalAPI", "checkCode", strconv.FormatBool(success), strconv.Itoa(errCode)).Add(1)
-		RequestLatency.WithLabelValues("externalAPI", "checkCode", strconv.FormatBool(success), strconv.Itoa(errCode)).Observe(time.Since(_begin).Seconds())
+		RequestCount.WithLabelValues("externalapi", "checkCode", strconv.FormatBool(success), strconv.Itoa(errCode)).Add(1)
+		RequestCountAll.WithLabelValues("externalapi", "checkCode", strconv.FormatBool(success), strconv.Itoa(errCode)).Add(1)
+		RequestLatency.WithLabelValues("externalapi", "checkCode", strconv.FormatBool(success), strconv.Itoa(errCode)).Observe(time.Since(_begin).Seconds())
 	}(time.Now())
 
 	return m.next.CheckCode(ctx, email, code)
+}
+
+func (m metricsExternalapi) RenewVerifyCode(ctx context.Context, email string) (err error) {
+
+	defer func(_begin time.Time) {
+		var (
+			success = true
+			errCode int
+		)
+		if err != nil {
+			success = false
+			errCode = v2.StatusInternalServerError
+			ec, ok := err.(withErrorCode)
+			if ok {
+				errCode = ec.Code()
+			}
+		}
+		RequestCount.WithLabelValues("externalapi", "renewVerifyCode", strconv.FormatBool(success), strconv.Itoa(errCode)).Add(1)
+		RequestCountAll.WithLabelValues("externalapi", "renewVerifyCode", strconv.FormatBool(success), strconv.Itoa(errCode)).Add(1)
+		RequestLatency.WithLabelValues("externalapi", "renewVerifyCode", strconv.FormatBool(success), strconv.Itoa(errCode)).Observe(time.Since(_begin).Seconds())
+	}(time.Now())
+
+	return m.next.RenewVerifyCode(ctx, email)
+}
+
+func (m metricsExternalapi) Login(ctx context.Context, email string, password string) (userID uuid.UUID, err error) {
+
+	defer func(_begin time.Time) {
+		var (
+			success = true
+			errCode int
+		)
+		if err != nil {
+			success = false
+			errCode = v2.StatusInternalServerError
+			ec, ok := err.(withErrorCode)
+			if ok {
+				errCode = ec.Code()
+			}
+		}
+		RequestCount.WithLabelValues("externalapi", "login", strconv.FormatBool(success), strconv.Itoa(errCode)).Add(1)
+		RequestCountAll.WithLabelValues("externalapi", "login", strconv.FormatBool(success), strconv.Itoa(errCode)).Add(1)
+		RequestLatency.WithLabelValues("externalapi", "login", strconv.FormatBool(success), strconv.Itoa(errCode)).Observe(time.Since(_begin).Seconds())
+	}(time.Now())
+
+	return m.next.Login(ctx, email, password)
 }

@@ -26,7 +26,7 @@ type Server struct {
 	srvMetrics *fiber.App
 
 	reporterCloser  io.Closer
-	httpExternalAPI *httpExternalAPI
+	httpExternalapi *httpExternalapi
 	headerHandlers  map[string]HeaderHandler
 }
 
@@ -56,8 +56,8 @@ func (srv *Server) Fiber() *fiber.App {
 }
 
 func (srv *Server) WithLog() *Server {
-	if srv.httpExternalAPI != nil {
-		srv.httpExternalAPI = srv.ExternalAPI().WithLog()
+	if srv.httpExternalapi != nil {
+		srv.httpExternalapi = srv.Externalapi().WithLog()
 	}
 	return srv
 }
@@ -128,12 +128,12 @@ func (srv *Server) WithMetrics() *Server {
 	}
 	hostname, _ := os.Hostname()
 	VersionGauge.WithLabelValues("tg", VersionTg, hostname).Set(1)
-	if srv.httpExternalAPI != nil {
-		srv.httpExternalAPI = srv.ExternalAPI().WithMetrics()
+	if srv.httpExternalapi != nil {
+		srv.httpExternalapi = srv.Externalapi().WithMetrics()
 	}
 	return srv
 }
 
-func (srv *Server) ExternalAPI() *httpExternalAPI {
-	return srv.httpExternalAPI
+func (srv *Server) Externalapi() *httpExternalapi {
+	return srv.httpExternalapi
 }

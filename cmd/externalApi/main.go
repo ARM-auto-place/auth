@@ -53,7 +53,7 @@ func main() {
 		MaxRetries: cfg.Redis.MaxRetries,
 		MasterName: cfg.Redis.MasterName,
 	})
-	defer redisClient.Close()
+	defer func() { _ = redisClient.Close() }()
 
 	cacheAuth, err := storageRedis.New(logger, redisClient)
 	if err != nil {
@@ -88,7 +88,7 @@ func main() {
 			AllowHeaders:     "Origin,Content-Type,Accept,Authorization,Cookie,X-Requested-With,X-Log-Level",
 			AllowCredentials: true,
 		})),
-		externalapi.ExternalAPI(externalapi.NewExternalAPI(authService)),
+		externalapi.Externalapi(externalapi.NewExternalapi(authService)),
 	).WithLog().WithMetrics()
 
 	app.ServeHealth(cfg.HealthBind, map[string]string{"status": "ok"})

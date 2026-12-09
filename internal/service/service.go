@@ -72,7 +72,7 @@ func (a *authService) CheckCode(ctx context.Context, email string, code string) 
 
 }
 
-func NewAuthService(logger zerolog.Logger, storage postgres.AuthStorage, notification client.Notifications, redisStorage *redis.CacheAuth) interfaces.ExternalAPI {
+func NewAuthService(logger zerolog.Logger, storage postgres.AuthStorage, notification client.Notifications, redisStorage *redis.CacheAuth) interfaces.Externalapi {
 	return &authService{
 		storage:      storage,
 		notification: notification,

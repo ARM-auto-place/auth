@@ -8,10 +8,14 @@ import (
 	"github.com/google/uuid"
 )
 
-type ExternalAPIUserRegister func(ctx context.Context, email string, password string) (err error)
-type ExternalAPICheckCode func(ctx context.Context, email string, code string) (userID uuid.UUID, err error)
+type ExternalapiUserRegister func(ctx context.Context, email string, password string) (err error)
+type ExternalapiCheckCode func(ctx context.Context, email string, code string) (userID uuid.UUID, err error)
+type ExternalapiRenewVerifyCode func(ctx context.Context, email string) (err error)
+type ExternalapiLogin func(ctx context.Context, email string, password string) (userID uuid.UUID, err error)
 
-type MiddlewareExternalAPI func(next externalapi.ExternalAPI) externalapi.ExternalAPI
+type MiddlewareExternalapi func(next externalapi.Externalapi) externalapi.Externalapi
 
-type MiddlewareExternalAPIUserRegister func(next ExternalAPIUserRegister) ExternalAPIUserRegister
-type MiddlewareExternalAPICheckCode func(next ExternalAPICheckCode) ExternalAPICheckCode
+type MiddlewareExternalapiUserRegister func(next ExternalapiUserRegister) ExternalapiUserRegister
+type MiddlewareExternalapiCheckCode func(next ExternalapiCheckCode) ExternalapiCheckCode
+type MiddlewareExternalapiRenewVerifyCode func(next ExternalapiRenewVerifyCode) ExternalapiRenewVerifyCode
+type MiddlewareExternalapiLogin func(next ExternalapiLogin) ExternalapiLogin

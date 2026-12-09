@@ -2,15 +2,13 @@ package models
 
 import (
 	"encoding/json"
-
 	"errors"
+
 	"fmt"
 	"strings"
 	"unicode"
 
 	"github.com/valyala/fasthttp"
-
-	stderrors "errors"
 )
 
 var defaultFactory = &Factory{}
@@ -54,7 +52,7 @@ func (f *Factory) Wrap(err error, publicReason string) *Error {
 	}
 
 	var existing *Error
-	if stderrors.As(err, &existing) {
+	if errors.As(err, &existing) {
 		e.ErrorText = existing.ErrorText
 		e.statusCode = existing.statusCode
 		e.publicText = existing.publicText
@@ -82,9 +80,6 @@ func Wrap(err error, publicReason string) *Error {
 
 func (e *Error) Error() string {
 	var cause string
-	if e.Cause != nil && len(e.Cause) > 0 {
-		cause = fmt.Sprintf(". Causes: %v", e.Cause)
-	}
 	return e.ErrorText + cause
 }
 

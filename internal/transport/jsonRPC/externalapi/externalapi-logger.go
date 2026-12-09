@@ -12,27 +12,27 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-type loggerExternalAPI struct {
-	next externalapi.ExternalAPI
+type loggerExternalapi struct {
+	next externalapi.Externalapi
 }
 
-func loggerMiddlewareExternalAPI() MiddlewareExternalAPI {
-	return func(next externalapi.ExternalAPI) externalapi.ExternalAPI {
-		return &loggerExternalAPI{next: next}
+func loggerMiddlewareExternalapi() MiddlewareExternalapi {
+	return func(next externalapi.Externalapi) externalapi.Externalapi {
+		return &loggerExternalapi{next: next}
 	}
 }
 
-func (m loggerExternalAPI) UserRegister(ctx context.Context, email string, password string) (err error) {
-	logger := log.Ctx(ctx).With().Str("service", "ExternalAPI").Str("method", "userRegister").Logger()
+func (m loggerExternalapi) UserRegister(ctx context.Context, email string, password string) (err error) {
+	logger := log.Ctx(ctx).With().Str("service", "Externalapi").Str("method", "userRegister").Logger()
 	defer func(_begin time.Time) {
 		logHandle := func(ev *zerolog.Event) {
 			fields := map[string]interface{}{
-				"method": "externalAPI.userRegister",
-				"request": viewer.Sprintf("%+v", requestExternalAPIUserRegister{
+				"method": "externalapi.userRegister",
+				"request": viewer.Sprintf("%+v", requestExternalapiUserRegister{
 					Email:    email,
 					Password: password,
 				}),
-				"response": viewer.Sprintf("%+v", responseExternalAPIUserRegister{}),
+				"response": viewer.Sprintf("%+v", responseExternalapiUserRegister{}),
 			}
 			ev.Fields(fields).Str("took", time.Since(_begin).String())
 		}
@@ -45,17 +45,17 @@ func (m loggerExternalAPI) UserRegister(ctx context.Context, email string, passw
 	return m.next.UserRegister(ctx, email, password)
 }
 
-func (m loggerExternalAPI) CheckCode(ctx context.Context, email string, code string) (userID uuid.UUID, err error) {
-	logger := log.Ctx(ctx).With().Str("service", "ExternalAPI").Str("method", "checkCode").Logger()
+func (m loggerExternalapi) CheckCode(ctx context.Context, email string, code string) (userID uuid.UUID, err error) {
+	logger := log.Ctx(ctx).With().Str("service", "Externalapi").Str("method", "checkCode").Logger()
 	defer func(_begin time.Time) {
 		logHandle := func(ev *zerolog.Event) {
 			fields := map[string]interface{}{
-				"method": "externalAPI.checkCode",
-				"request": viewer.Sprintf("%+v", requestExternalAPICheckCode{
+				"method": "externalapi.checkCode",
+				"request": viewer.Sprintf("%+v", requestExternalapiCheckCode{
 					Code:  code,
 					Email: email,
 				}),
-				"response": viewer.Sprintf("%+v", responseExternalAPICheckCode{UserID: userID}),
+				"response": viewer.Sprintf("%+v", responseExternalapiCheckCode{UserID: userID}),
 			}
 			ev.Fields(fields).Str("took", time.Since(_begin).String())
 		}
@@ -66,4 +66,47 @@ func (m loggerExternalAPI) CheckCode(ctx context.Context, email string, code str
 		logger.Info().Func(logHandle).Msg("call checkCode")
 	}(time.Now())
 	return m.next.CheckCode(ctx, email, code)
+}
+
+func (m loggerExternalapi) RenewVerifyCode(ctx context.Context, email string) (err error) {
+	logger := log.Ctx(ctx).With().Str("service", "Externalapi").Str("method", "renewVerifyCode").Logger()
+	defer func(_begin time.Time) {
+		logHandle := func(ev *zerolog.Event) {
+			fields := map[string]interface{}{
+				"method":   "externalapi.renewVerifyCode",
+				"request":  viewer.Sprintf("%+v", requestExternalapiRenewVerifyCode{Email: email}),
+				"response": viewer.Sprintf("%+v", responseExternalapiRenewVerifyCode{}),
+			}
+			ev.Fields(fields).Str("took", time.Since(_begin).String())
+		}
+		if err != nil {
+			logger.Error().Err(err).Func(logHandle).Msg("call renewVerifyCode")
+			return
+		}
+		logger.Info().Func(logHandle).Msg("call renewVerifyCode")
+	}(time.Now())
+	return m.next.RenewVerifyCode(ctx, email)
+}
+
+func (m loggerExternalapi) Login(ctx context.Context, email string, password string) (userID uuid.UUID, err error) {
+	logger := log.Ctx(ctx).With().Str("service", "Externalapi").Str("method", "login").Logger()
+	defer func(_begin time.Time) {
+		logHandle := func(ev *zerolog.Event) {
+			fields := map[string]interface{}{
+				"method": "externalapi.login",
+				"request": viewer.Sprintf("%+v", requestExternalapiLogin{
+					Email:    email,
+					Password: password,
+				}),
+				"response": viewer.Sprintf("%+v", responseExternalapiLogin{UserID: userID}),
+			}
+			ev.Fields(fields).Str("took", time.Since(_begin).String())
+		}
+		if err != nil {
+			logger.Error().Err(err).Func(logHandle).Msg("call login")
+			return
+		}
+		logger.Info().Func(logHandle).Msg("call login")
+	}(time.Now())
+	return m.next.Login(ctx, email, password)
 }

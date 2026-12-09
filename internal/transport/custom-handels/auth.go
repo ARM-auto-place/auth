@@ -7,7 +7,7 @@ import (
 
 const authAPIServiceName = "auth-api"
 
-func UserRegister(ctx *fiber.Ctx, svc interfaces.ExternalAPI, email string, password string) error {
+func UserRegister(ctx *fiber.Ctx, svc interfaces.Externalapi, email string, password string) error {
 	return HandelResponse(ctx, "post", "/v1/auth/register", "UserRegister", authAPIServiceName, map[string]interface{}{
 		"email":    email,
 		"password": password,
@@ -17,7 +17,7 @@ func UserRegister(ctx *fiber.Ctx, svc interfaces.ExternalAPI, email string, pass
 
 }
 
-func CheckCode(ctx *fiber.Ctx, svc interfaces.ExternalAPI, email string, code string) error {
+func CheckCode(ctx *fiber.Ctx, svc interfaces.Externalapi, email string, code string) error {
 	return HandelResponse(ctx, "GET", "/v1/auth/checkCode", "CheckCode", authAPIServiceName, map[string]interface{}{
 		"email": email,
 		"code":  code,
@@ -27,7 +27,7 @@ func CheckCode(ctx *fiber.Ctx, svc interfaces.ExternalAPI, email string, code st
 }
 func RenewVerifyCode(
 	ctx *fiber.Ctx,
-	svc interfaces.ExternalAPI,
+	svc interfaces.Externalapi,
 	email string,
 ) error {
 	return HandelResponse(
@@ -47,7 +47,7 @@ func RenewVerifyCode(
 
 func Login(
 	ctx *fiber.Ctx,
-	svc interfaces.ExternalAPI,
+	svc interfaces.Externalapi,
 	email string,
 	password string,
 ) error {

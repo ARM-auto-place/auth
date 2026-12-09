@@ -8,55 +8,79 @@ import (
 	"github.com/google/uuid"
 )
 
-type serverExternalAPI struct {
-	svc          externalapi.ExternalAPI
-	userRegister ExternalAPIUserRegister
-	checkCode    ExternalAPICheckCode
+type serverExternalapi struct {
+	svc             externalapi.Externalapi
+	userRegister    ExternalapiUserRegister
+	checkCode       ExternalapiCheckCode
+	renewVerifyCode ExternalapiRenewVerifyCode
+	login           ExternalapiLogin
 }
 
-type MiddlewareSetExternalAPI interface {
-	Wrap(m MiddlewareExternalAPI)
-	WrapUserRegister(m MiddlewareExternalAPIUserRegister)
-	WrapCheckCode(m MiddlewareExternalAPICheckCode)
+type MiddlewareSetExternalapi interface {
+	Wrap(m MiddlewareExternalapi)
+	WrapUserRegister(m MiddlewareExternalapiUserRegister)
+	WrapCheckCode(m MiddlewareExternalapiCheckCode)
+	WrapRenewVerifyCode(m MiddlewareExternalapiRenewVerifyCode)
+	WrapLogin(m MiddlewareExternalapiLogin)
 
 	WithMetrics()
 	WithLog()
 }
 
-func newServerExternalAPI(svc externalapi.ExternalAPI) *serverExternalAPI {
-	return &serverExternalAPI{
-		checkCode:    svc.CheckCode,
-		svc:          svc,
-		userRegister: svc.UserRegister,
+func newServerExternalapi(svc externalapi.Externalapi) *serverExternalapi {
+	return &serverExternalapi{
+		checkCode:       svc.CheckCode,
+		login:           svc.Login,
+		renewVerifyCode: svc.RenewVerifyCode,
+		svc:             svc,
+		userRegister:    svc.UserRegister,
 	}
 }
 
-func (srv *serverExternalAPI) Wrap(m MiddlewareExternalAPI) {
+func (srv *serverExternalapi) Wrap(m MiddlewareExternalapi) {
 	srv.svc = m(srv.svc)
 	srv.userRegister = srv.svc.UserRegister
 	srv.checkCode = srv.svc.CheckCode
+	srv.renewVerifyCode = srv.svc.RenewVerifyCode
+	srv.login = srv.svc.Login
 }
 
-func (srv *serverExternalAPI) UserRegister(ctx context.Context, email string, password string) (err error) {
+func (srv *serverExternalapi) UserRegister(ctx context.Context, email string, password string) (err error) {
 	return srv.userRegister(ctx, email, password)
 }
 
-func (srv *serverExternalAPI) CheckCode(ctx context.Context, email string, code string) (userID uuid.UUID, err error) {
+func (srv *serverExternalapi) CheckCode(ctx context.Context, email string, code string) (userID uuid.UUID, err error) {
 	return srv.checkCode(ctx, email, code)
 }
 
-func (srv *serverExternalAPI) WrapUserRegister(m MiddlewareExternalAPIUserRegister) {
+func (srv *serverExternalapi) RenewVerifyCode(ctx context.Context, email string) (err error) {
+	return srv.renewVerifyCode(ctx, email)
+}
+
+func (srv *serverExternalapi) Login(ctx context.Context, email string, password string) (userID uuid.UUID, err error) {
+	return srv.login(ctx, email, password)
+}
+
+func (srv *serverExternalapi) WrapUserRegister(m MiddlewareExternalapiUserRegister) {
 	srv.userRegister = m(srv.userRegister)
 }
 
-func (srv *serverExternalAPI) WrapCheckCode(m MiddlewareExternalAPICheckCode) {
+func (srv *serverExternalapi) WrapCheckCode(m MiddlewareExternalapiCheckCode) {
 	srv.checkCode = m(srv.checkCode)
 }
 
-func (srv *serverExternalAPI) WithMetrics() {
-	srv.Wrap(metricsMiddlewareExternalAPI)
+func (srv *serverExternalapi) WrapRenewVerifyCode(m MiddlewareExternalapiRenewVerifyCode) {
+	srv.renewVerifyCode = m(srv.renewVerifyCode)
 }
 
-func (srv *serverExternalAPI) WithLog() {
-	srv.Wrap(loggerMiddlewareExternalAPI())
+func (srv *serverExternalapi) WrapLogin(m MiddlewareExternalapiLogin) {
+	srv.login = m(srv.login)
+}
+
+func (srv *serverExternalapi) WithMetrics() {
+	srv.Wrap(metricsMiddlewareExternalapi)
+}
+
+func (srv *serverExternalapi) WithLog() {
+	srv.Wrap(loggerMiddlewareExternalapi())
 }

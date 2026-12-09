@@ -8,7 +8,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 )
 
-func (http *httpExternalAPI) userRegister(ctx context.Context, request requestExternalAPIUserRegister) (response responseExternalAPIUserRegister, err error) {
+func (http *httpExternalapi) userRegister(ctx context.Context, request requestExternalapiUserRegister) (response responseExternalapiUserRegister, err error) {
 
 	err = http.svc.UserRegister(ctx, request.Email, request.Password)
 	if err != nil {
@@ -18,24 +18,24 @@ func (http *httpExternalAPI) userRegister(ctx context.Context, request requestEx
 	}
 	return
 }
-func (http *httpExternalAPI) serveUserRegister(ctx *fiber.Ctx) (err error) {
+func (http *httpExternalapi) serveUserRegister(ctx *fiber.Ctx) (err error) {
 
-	var request requestExternalAPIUserRegister
+	var request requestExternalapiUserRegister
 
-	if _email := ctx.Query("email"); _email != "" {
-		var email string
-		email = _email
-		request.Email = email
-	}
 	if _password := ctx.Query("password"); _password != "" {
 		var password string
 		password = _password
 		request.Password = password
 	}
+	if _email := ctx.Query("email"); _email != "" {
+		var email string
+		email = _email
+		request.Email = email
+	}
 
 	return customhandels.UserRegister(ctx, http.svc, request.Email, request.Password)
 }
-func (http *httpExternalAPI) checkCode(ctx context.Context, request requestExternalAPICheckCode) (response responseExternalAPICheckCode, err error) {
+func (http *httpExternalapi) checkCode(ctx context.Context, request requestExternalapiCheckCode) (response responseExternalapiCheckCode, err error) {
 
 	response.UserID, err = http.svc.CheckCode(ctx, request.Email, request.Code)
 	if err != nil {
@@ -45,9 +45,9 @@ func (http *httpExternalAPI) checkCode(ctx context.Context, request requestExter
 	}
 	return
 }
-func (http *httpExternalAPI) serveCheckCode(ctx *fiber.Ctx) (err error) {
+func (http *httpExternalapi) serveCheckCode(ctx *fiber.Ctx) (err error) {
 
-	var request requestExternalAPICheckCode
+	var request requestExternalapiCheckCode
 	if err = ctx.BodyParser(&request); err != nil {
 		ctx.Response().SetStatusCode(fiber.StatusBadRequest)
 		_, err = ctx.WriteString("request body could not be decoded: " + err.Error())
@@ -61,4 +61,53 @@ func (http *httpExternalAPI) serveCheckCode(ctx *fiber.Ctx) (err error) {
 	}
 
 	return customhandels.CheckCode(ctx, http.svc, request.Email, request.Code)
+}
+func (http *httpExternalapi) renewVerifyCode(ctx context.Context, request requestExternalapiRenewVerifyCode) (response responseExternalapiRenewVerifyCode, err error) {
+
+	err = http.svc.RenewVerifyCode(ctx, request.Email)
+	if err != nil {
+		if http.errorHandler != nil {
+			err = http.errorHandler(err)
+		}
+	}
+	return
+}
+func (http *httpExternalapi) serveRenewVerifyCode(ctx *fiber.Ctx) (err error) {
+
+	var request requestExternalapiRenewVerifyCode
+
+	if _email := ctx.Query("email"); _email != "" {
+		var email string
+		email = _email
+		request.Email = email
+	}
+
+	return customhandels.RenewVerifyCode(ctx, http.svc, request.Email)
+}
+func (http *httpExternalapi) login(ctx context.Context, request requestExternalapiLogin) (response responseExternalapiLogin, err error) {
+
+	response.UserID, err = http.svc.Login(ctx, request.Email, request.Password)
+	if err != nil {
+		if http.errorHandler != nil {
+			err = http.errorHandler(err)
+		}
+	}
+	return
+}
+func (http *httpExternalapi) serveLogin(ctx *fiber.Ctx) (err error) {
+
+	var request requestExternalapiLogin
+
+	if _email := ctx.Query("email"); _email != "" {
+		var email string
+		email = _email
+		request.Email = email
+	}
+	if _password := ctx.Query("password"); _password != "" {
+		var password string
+		password = _password
+		request.Password = password
+	}
+
+	return customhandels.Login(ctx, http.svc, request.Email, request.Password)
 }

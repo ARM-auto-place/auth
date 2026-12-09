@@ -24,10 +24,10 @@ func Service(svc ServiceRoute) Option {
 	}
 }
 
-func ExternalAPI(svc *httpExternalAPI) Option {
+func Externalapi(svc *httpExternalapi) Option {
 	return func(srv *Server) {
 		if srv.srvHTTP != nil {
-			srv.httpExternalAPI = svc
+			srv.httpExternalapi = svc
 			svc.SetRoutes(srv.Fiber())
 		}
 	}

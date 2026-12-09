@@ -6,43 +6,45 @@ import (
 	"github.com/gofiber/fiber/v2"
 )
 
-type httpExternalAPI struct {
+type httpExternalapi struct {
 	errorHandler     ErrorHandler
 	maxBatchSize     int
 	maxParallelBatch int
-	svc              *serverExternalAPI
-	base             externalapi.ExternalAPI
+	svc              *serverExternalapi
+	base             externalapi.Externalapi
 }
 
-func NewExternalAPI(svcExternalAPI externalapi.ExternalAPI) (srv *httpExternalAPI) {
+func NewExternalapi(svcExternalapi externalapi.Externalapi) (srv *httpExternalapi) {
 
-	srv = &httpExternalAPI{
-		base: svcExternalAPI,
-		svc:  newServerExternalAPI(svcExternalAPI),
+	srv = &httpExternalapi{
+		base: svcExternalapi,
+		svc:  newServerExternalapi(svcExternalapi),
 	}
 	return
 }
 
-func (http *httpExternalAPI) Service() *serverExternalAPI {
+func (http *httpExternalapi) Service() *serverExternalapi {
 	return http.svc
 }
 
-func (http *httpExternalAPI) WithLog() *httpExternalAPI {
+func (http *httpExternalapi) WithLog() *httpExternalapi {
 	http.svc.WithLog()
 	return http
 }
 
-func (http *httpExternalAPI) WithMetrics() *httpExternalAPI {
+func (http *httpExternalapi) WithMetrics() *httpExternalapi {
 	http.svc.WithMetrics()
 	return http
 }
 
-func (http *httpExternalAPI) WithErrorHandler(handler ErrorHandler) *httpExternalAPI {
+func (http *httpExternalapi) WithErrorHandler(handler ErrorHandler) *httpExternalapi {
 	http.errorHandler = handler
 	return http
 }
 
-func (http *httpExternalAPI) SetRoutes(route *fiber.App) {
+func (http *httpExternalapi) SetRoutes(route *fiber.App) {
 	route.Post("/api/auth/v1/register", http.serveUserRegister)
 	route.Get("/api/auth/v1/checkCode", http.serveCheckCode)
+	route.Post("/api/auth/v1/renewCode", http.serveRenewVerifyCode)
+	route.Post("/api/auth/v1/login", http.serveLogin)
 }
