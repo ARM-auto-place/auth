@@ -8,7 +8,7 @@ import (
 	commonErrors "github.com/ARM-auto-place/auth/internal/models/errors"
 	"github.com/ARM-auto-place/auth/internal/storage/postgres"
 	"github.com/ARM-auto-place/auth/internal/storage/redis"
-	interfaces "github.com/ARM-auto-place/auth/pkg/interfaces/externalapi"
+	"github.com/ARM-auto-place/auth/pkg/interfaces/externalapi"
 	customErrors "github.com/ARM-auto-place/auth/pkg/models/errors"
 	"github.com/google/uuid"
 	"github.com/rs/zerolog"
@@ -72,7 +72,7 @@ func (a *authService) CheckCode(ctx context.Context, email string, code string) 
 
 }
 
-func NewAuthService(logger zerolog.Logger, storage postgres.AuthStorage, notification client.Notifications, redisStorage *redis.CacheAuth) interfaces.Externalapi {
+func NewAuthService(logger zerolog.Logger, storage postgres.AuthStorage, notification client.Notifications, redisStorage *redis.CacheAuth) externalapi.Externalapi {
 	return &authService{
 		storage:      storage,
 		notification: notification,
