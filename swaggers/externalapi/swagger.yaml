@@ -268,12 +268,12 @@ paths:
             summary: Вход пользователя
             parameters:
                 - in: query
-                  name: password
+                  name: email
                   required: true
                   schema:
                     type: string
                 - in: query
-                  name: email
+                  name: password
                   required: true
                   schema:
                     type: string
@@ -1042,7 +1042,7 @@ components:
                     type: string
                     example: email is empty
                     description: Причина ошибки
-            description: 'Некорректный запрос: невалидные параметры или тело запроса'
+            description: 'Пользователь не авторизован: токен отсутствует, невалиден или истек'
         requestExternalapiCheckCode:
             type: object
             required:
