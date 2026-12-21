@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
@@ -29,6 +30,18 @@ func main() {
 	}
 
 	cfg := config.Values()
+	if len(os.Args) == 2 && os.Args[1] == "healthcheck" {
+		c := http.Client{Timeout: 2 * time.Second}
+		resp, err := c.Get("http://127.0.0.1" + cfg.HealthBind + "/health")
+		if err != nil {
+			os.Exit(1)
+		}
+		_ = resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			os.Exit(1)
+		}
+		return
+	}
 	logger := cfg.Logger()
 	log.Logger = logger
 
@@ -62,16 +75,22 @@ func main() {
 	}
 
 	// уведомления на почту
-	mailer := client.NewSMTPMailer(
-		logger,
-		cfg.SMTP.Host,
-		cfg.SMTP.Port,
-		cfg.SMTP.Username,
-		cfg.SMTP.Password,
-		cfg.SMTP.From,
-		cfg.SMTP.TLSEnabled,
-		cfg.SMTP.Timeout,
-	)
+	var mailer client.CodeSender
+	if cfg.DevLogCode {
+		logger.Warn().Msg("local verification enabled: codes are logged, SMTP is disabled")
+		mailer = client.LocalCodeSender{Logger: logger}
+	} else {
+		mailer = client.NewSMTPMailer(
+			logger,
+			cfg.SMTP.Host,
+			cfg.SMTP.Port,
+			cfg.SMTP.Username,
+			cfg.SMTP.Password,
+			cfg.SMTP.From,
+			cfg.SMTP.TLSEnabled,
+			cfg.SMTP.Timeout,
+		)
+	}
 
 	authService := service.NewAuthService(logger, authStorage, mailer, cacheAuth)
 
@@ -91,6 +110,7 @@ func main() {
 		externalapi.Externalapi(externalapi.NewExternalapi(authService)),
 	).WithLog().WithMetrics()
 
+	app.RegisterBrowserCheckCode()
 	app.ServeHealth(cfg.HealthBind, map[string]string{"status": "ok"})
 	app.ServeMetrics(logger, cfg.MetricsPath, cfg.MetricsBind)
 

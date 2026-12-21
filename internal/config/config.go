@@ -63,9 +63,10 @@ type Config struct {
 	WriteTimeout         time.Duration `env:"WRITE_TIMEOUT" envDefault:"30s"`
 	ShutdownTimeout      time.Duration `env:"SHUTDOWN_TIMEOUT" envDefault:"10s"`
 
-	Postgres PostgresConfig
-	Redis    RedisConfig
-	SMTP     SMTPConfig
+	Postgres   PostgresConfig
+	Redis      RedisConfig
+	SMTP       SMTPConfig
+	DevLogCode bool `env:"AUTH_DEV_LOG_CODE" envDefault:"false"`
 }
 
 var (

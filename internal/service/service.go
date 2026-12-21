@@ -16,13 +16,16 @@ import (
 
 type authService struct {
 	storage      postgres.AuthStorage
-	notification client.Notifications
+	notification client.CodeSender
 	redisStorage *redis.CacheAuth
 	logger       zerolog.Logger
 }
 
 func (a *authService) UserRegister(ctx context.Context, email string, password string) (err error) {
 	a.logger.Info().Msg("call user register")
+	if email == "" || password == "" || len(password) > 72 {
+		return customErrors.BadRequestError()
+	}
 
 	user, err := a.storage.GetUserByEmail(ctx, email)
 	if err != nil {
@@ -57,22 +60,26 @@ func (a *authService) CheckCode(ctx context.Context, email string, code string) 
 	if redisCode != code {
 		return uuid.Nil, customErrors.ErrInvalidVerificationCode()
 	}
-	if err = a.redisStorage.DeleteVerificationCode(ctx, email); err != nil {
-		return uuid.Nil, customErrors.InternalServerError().WithWrapped(err, "failed to delete verification code")
-	}
 	hashPass, err := hashPassword(password)
 	if err != nil {
 		return uuid.Nil, customErrors.InternalServerError().WithWrapped(err, "failed to hash password")
 	}
 	userID, err = a.storage.UserRegister(ctx, email, hashPass)
+	if errors.Is(err, postgres.ErrEmailTaken) {
+		return uuid.Nil, customErrors.ErrUserAlreadyExists()
+	}
 	if err != nil {
 		return uuid.Nil, customErrors.InternalServerError().WithWrapped(err, "failed to register user")
+	}
+	// Do not consume a valid code when the database write fails.
+	if err := a.redisStorage.DeleteVerificationCode(ctx, email, code, password); err != nil {
+		a.logger.Error().Err(err).Msg("registration committed but code cleanup failed")
 	}
 	return userID, nil
 
 }
 
-func NewAuthService(logger zerolog.Logger, storage postgres.AuthStorage, notification client.Notifications, redisStorage *redis.CacheAuth) externalapi.Externalapi {
+func NewAuthService(logger zerolog.Logger, storage postgres.AuthStorage, notification client.CodeSender, redisStorage *redis.CacheAuth) externalapi.Externalapi {
 	return &authService{
 		storage:      storage,
 		notification: notification,

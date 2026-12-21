@@ -3,6 +3,31 @@ servers:
     - {}
 paths:
     /api/auth/v1/checkCode:
+        post:
+            tags:
+                - Externalapi
+            summary: Подтверждение регистрации из браузера
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required: [email, code]
+                            properties:
+                                email:
+                                    type: string
+                                code:
+                                    type: string
+            responses:
+                "200":
+                    description: Возвращает UUID пользователя в поле data
+                "400":
+                    description: Некорректный запрос или неверный код
+                "404":
+                    description: Код отсутствует или истёк
+                "409":
+                    description: Пользователь уже зарегистрирован
         get:
             tags:
                 - Externalapi

@@ -62,8 +62,16 @@ func (r *CacheAuth) GetVerificationCode(ctx context.Context, email string) (stri
 	return res[0], res[1], nil
 }
 
-func (r *CacheAuth) DeleteVerificationCode(ctx context.Context, email string) error {
-	err := r.client.Del(ctx, verificationCodeKey(email)).Err()
+// A renew request may have replaced the entry since CheckCode read it.
+var deleteMatchingCode = redis.NewScript(`
+ if redis.call("GET", KEYS[1]) == ARGV[1] then
+    return redis.call("DEL", KEYS[1])
+ end
+ return 0
+`)
+
+func (r *CacheAuth) DeleteVerificationCode(ctx context.Context, email, code, password string) error {
+	err := deleteMatchingCode.Run(ctx, r.client, []string{verificationCodeKey(email)}, code+","+password).Err()
 	if err != nil {
 		r.logger.Err(err).Msgf("failed to delete verification code:%s", email)
 		return err

@@ -23,8 +23,20 @@ import (
 
 const verificationCodeSubject = "Код подтверждения"
 
-type Notifications interface {
+type CodeSender interface {
 	SendEmailCode(ctx context.Context, email string, code string) error
+}
+
+// LocalCodeSender is explicitly selected only for local development without SMTP.
+type LocalCodeSender struct{ Logger zerolog.Logger }
+
+func (s LocalCodeSender) SendEmailCode(_ context.Context, email, code string) error {
+	s.Logger.Info().Str("email", email).Str("verification_code", code).Msg("local verification code")
+	return nil
+}
+
+type Notifications interface {
+	CodeSender
 	Send(ctx context.Context, to string, subject string, body string) error
 	SendWithAttachments(ctx context.Context, to string, subject string, body string, attachments []models.ImageFile) error
 }

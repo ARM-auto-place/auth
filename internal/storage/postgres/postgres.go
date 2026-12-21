@@ -12,6 +12,8 @@ import (
 	"github.com/rs/zerolog"
 )
 
+var ErrEmailTaken = errors.New("email already registered")
+
 var defaultTimeout = 5 * time.Second
 
 type storage struct {
@@ -29,7 +31,10 @@ func (s *storage) UserRegister(ctx context.Context, email, password string) (use
 	masterConn := s.connectManager.GetMasterConn()
 	ctx, cancel := context.WithTimeout(ctx, defaultTimeout)
 	defer cancel()
-	err = masterConn.QueryRow(ctx, sqlInsertUser, email, password).Scan(userID)
+	err = masterConn.QueryRow(ctx, sqlInsertUser, email, password).Scan(&userID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return uuid.Nil, ErrEmailTaken
+	}
 	if err != nil {
 		return uuid.Nil, fmt.Errorf("UserRegister: postgresql: %w", err)
 	}

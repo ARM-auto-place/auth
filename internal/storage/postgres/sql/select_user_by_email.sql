@@ -1,1 +1,1 @@
-SELECT id, email FROM users WHERE email = $1;
+SELECT id, email FROM users."user" WHERE lower(email) = lower($1) LIMIT 1;
